@@ -1,0 +1,22 @@
+{
+  "top": "omp_bfly_stride8",
+  "cli_sched": "static",
+  "cli_chunk": 0,
+  "mem_arbiter": false,
+  "share_mul": false,
+  "reg_share": false,
+  "bram": false,
+  "mem_ports": 1,
+  "top_states": 20,
+  "top_pc_bits": 5,
+  "num_params": 2,
+  "num_globals": 0,
+  "arrays": [
+    {"id": 0, "global": false, "bram": false, "depth": 32, "elem_bits": 32},
+    {"id": 1, "global": false, "bram": false, "depth": 32, "elem_bits": 32}
+  ],
+  "forks": [
+    {"prefix": "f0_", "parent": "top", "callee": "__hls_omp_worker_0", "workers": 4, "scheduler": "static", "chunk": 0, "reason": "cli_static", "reduction": "none", "has_critical": false, "worker_states": 13, "worker_pc_bits": 4, "arrays": [0, 1]},
+    {"prefix": "f1_", "parent": "top", "callee": "__hls_omp_worker_1", "workers": 4, "scheduler": "static", "chunk": 0, "reason": "cli_static", "reduction": "add", "has_critical": false, "worker_states": 7, "worker_pc_bits": 3, "arrays": [0]}
+  ]
+}

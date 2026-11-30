@@ -1,0 +1,41 @@
+digraph "omp_atomic_hist_verilog" {
+  graph [rankdir=LR, splines=polyline, concentrate=true, fontname="Helvetica", fontsize=11, pad="0.35", nodesep="0.35", ranksep="0.65", bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=plain];
+  edge  [fontname="Helvetica", fontsize=9, color="#475569", arrowsize=0.8];
+  labelloc="t";
+  label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2"><TR><TD><FONT POINT-SIZE="14" COLOR="#17365D"><B>omp_atomic_hist.sv — Ground-Truth CIRCT IR Hardware Breakdown</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="10" COLOR="#475569">Native LLVM/CIRCT IR Walk | <B>51 registers (1006 FF bits)</B> | <B>4534 IR ops</B></FONT></TD></TR></TABLE>>;
+
+  ports_in [id="node_ports_in", tooltip="HW module input ports", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#334155" BGCOLOR="#F8FAFC"><TR><TD COLSPAN="2" BGCOLOR="#334155"><FONT COLOR="white"><B>Input Ports</B></FONT></TD></TR><TR><TD ALIGN="LEFT">clk</TD><TD ALIGN="RIGHT">1b</TD></TR><TR><TD ALIGN="LEFT">rst</TD><TD ALIGN="RIGHT">1b</TD></TR><TR><TD ALIGN="LEFT">start</TD><TD ALIGN="RIGHT">1b</TD></TR><TR><TD ALIGN="LEFT">arg0</TD><TD ALIGN="RIGHT">32b</TD></TR><TR><TD ALIGN="LEFT">arg1</TD><TD ALIGN="RIGHT">32b</TD></TR></TABLE>>];
+
+  comb_net [id="node_comb_net", tooltip="Combinational CIRCT comb.* operators", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#6D28D9" BGCOLOR="#EDE9FE"><TR><TD COLSPAN="2" BGCOLOR="#7C3AED"><FONT COLOR="white"><B>Combinational Datapath (CIRCT IR)</B></FONT></TD></TR><TR><TD ALIGN="LEFT">Muxes (comb.mux)</TD><TD ALIGN="RIGHT">428</TD></TR><TR><TD ALIGN="LEFT">Multipliers (comb.mul)</TD><TD ALIGN="RIGHT">1</TD></TR><TR><TD ALIGN="LEFT">Add / Sub (comb.add/sub)</TD><TD ALIGN="RIGHT">44</TD></TR><TR><TD ALIGN="LEFT">Comparators (comb.icmp)</TD><TD ALIGN="RIGHT">1729</TD></TR><TR><TD ALIGN="LEFT">Logic (and/or/xor)</TD><TD ALIGN="RIGHT">1910</TD></TR></TABLE>>];
+
+  ports_out [id="node_ports_out", tooltip="HW module output ports", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#334155" BGCOLOR="#F8FAFC"><TR><TD COLSPAN="2" BGCOLOR="#334155"><FONT COLOR="white"><B>Output Ports</B></FONT></TD></TR><TR><TD ALIGN="LEFT">result</TD><TD ALIGN="RIGHT">32b</TD></TR><TR><TD ALIGN="LEFT">busy</TD><TD ALIGN="RIGHT">1b</TD></TR><TR><TD ALIGN="LEFT">done</TD><TD ALIGN="RIGHT">1b</TD></TR></TABLE>>];
+
+  subgraph cluster_regs {
+    label="Sequential State Registers by Subsystem (FF Share %)"; style="filled,rounded"; color="#17365D"; fillcolor="#F8FAFC";
+    grp_0 [id="node_reg_arr0", tooltip="arr0: 8 regs, 256 FF bits", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#475569" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#475569"><FONT COLOR="white"><B>arr0</B></FONT></TD></TR><TR><TD><B>8 regs | 256 FF (25.4%)</B></TD></TR><TR><TD><FONT POINT-SIZE="8" COLOR="#334155">arr0_e0, arr0_e1, arr0_e2 ...</FONT></TD></TR></TABLE>>];
+    grp_1 [id="node_reg_mutex", tooltip="mutex: 1 regs, 1 FF bits", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#DC2626" BGCOLOR="#FEE2E2"><TR><TD BGCOLOR="#DC2626"><FONT COLOR="white"><B>mutex</B></FONT></TD></TR><TR><TD><B>1 regs | 1 FF (0.1%)</B></TD></TR><TR><TD><FONT POINT-SIZE="8" COLOR="#334155">f0_crit_busy</FONT></TD></TR></TABLE>>];
+    grp_2 [id="node_reg_control_datapath", tooltip="control_datapath: 18 regs, 217 FF bits", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#1D4ED8" BGCOLOR="#DBEAFE"><TR><TD BGCOLOR="#1D4ED8"><FONT COLOR="white"><B>control_datapath</B></FONT></TD></TR><TR><TD><B>18 regs | 217 FF (21.6%)</B></TD></TR><TR><TD><FONT POINT-SIZE="8" COLOR="#334155">state, result_reg, done_reg ...</FONT></TD></TR></TABLE>>];
+    grp_3 [id="node_reg_f0_w0", tooltip="f0_w0: 6 regs, 133 FF bits", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803D" BGCOLOR="#DCFCE7"><TR><TD BGCOLOR="#15803D"><FONT COLOR="white"><B>f0_w0</B></FONT></TD></TR><TR><TD><B>6 regs | 133 FF (13.2%)</B></TD></TR><TR><TD><FONT POINT-SIZE="8" COLOR="#334155">f0_w0_state, f0_w0_done, f0_w0_sreg0 ...</FONT></TD></TR></TABLE>>];
+    grp_4 [id="node_reg_f0_w1", tooltip="f0_w1: 6 regs, 133 FF bits", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803D" BGCOLOR="#DCFCE7"><TR><TD BGCOLOR="#15803D"><FONT COLOR="white"><B>f0_w1</B></FONT></TD></TR><TR><TD><B>6 regs | 133 FF (13.2%)</B></TD></TR><TR><TD><FONT POINT-SIZE="8" COLOR="#334155">f0_w1_state, f0_w1_done, f0_w1_sreg0 ...</FONT></TD></TR></TABLE>>];
+    grp_5 [id="node_reg_f0_w2", tooltip="f0_w2: 6 regs, 133 FF bits", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803D" BGCOLOR="#DCFCE7"><TR><TD BGCOLOR="#15803D"><FONT COLOR="white"><B>f0_w2</B></FONT></TD></TR><TR><TD><B>6 regs | 133 FF (13.2%)</B></TD></TR><TR><TD><FONT POINT-SIZE="8" COLOR="#334155">f0_w2_state, f0_w2_done, f0_w2_sreg0 ...</FONT></TD></TR></TABLE>>];
+    grp_6 [id="node_reg_f0_w3", tooltip="f0_w3: 6 regs, 133 FF bits", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803D" BGCOLOR="#DCFCE7"><TR><TD BGCOLOR="#15803D"><FONT COLOR="white"><B>f0_w3</B></FONT></TD></TR><TR><TD><B>6 regs | 133 FF (13.2%)</B></TD></TR><TR><TD><FONT POINT-SIZE="8" COLOR="#334155">f0_w3_state, f0_w3_done, f0_w3_sreg0 ...</FONT></TD></TR></TABLE>>];
+  }
+
+  ports_in -> comb_net [label="inputs", penwidth=1.5];
+  comb_net -> grp_0 [label="next", color="#475569"];
+  grp_0 -> comb_net [style=dashed, color="#94A3B8"];
+  comb_net -> grp_1 [label="next", color="#475569"];
+  grp_1 -> comb_net [style=dashed, color="#94A3B8"];
+  comb_net -> grp_2 [label="next", color="#475569"];
+  grp_2 -> comb_net [style=dashed, color="#94A3B8"];
+  comb_net -> grp_3 [label="next", color="#475569"];
+  grp_3 -> comb_net [style=dashed, color="#94A3B8"];
+  comb_net -> grp_4 [label="next", color="#475569"];
+  grp_4 -> comb_net [style=dashed, color="#94A3B8"];
+  comb_net -> grp_5 [label="next", color="#475569"];
+  grp_5 -> comb_net [style=dashed, color="#94A3B8"];
+  comb_net -> grp_6 [label="next", color="#475569"];
+  grp_6 -> comb_net [style=dashed, color="#94A3B8"];
+  comb_net -> ports_out [label="outputs", penwidth=1.5];
+}

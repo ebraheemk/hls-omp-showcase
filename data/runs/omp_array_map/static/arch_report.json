@@ -1,0 +1,21 @@
+{
+  "top": "omp_array_map",
+  "cli_sched": "static",
+  "cli_chunk": 0,
+  "mem_arbiter": true,
+  "share_mul": true,
+  "reg_share": true,
+  "bram": false,
+  "mem_ports": 1,
+  "top_states": 9,
+  "top_pc_bits": 4,
+  "num_params": 3,
+  "num_globals": 0,
+  "arrays": [
+    {"id": 0, "global": false, "bram": false, "depth": 16, "elem_bits": 32}
+  ],
+  "forks": [
+    {"prefix": "f0_", "parent": "top", "callee": "__hls_omp_worker_0", "workers": 4, "scheduler": "static", "chunk": 0, "reason": "cli_static", "reduction": "none", "has_critical": false, "worker_states": 8, "worker_pc_bits": 3, "arrays": [0]},
+    {"prefix": "f1_", "parent": "top", "callee": "__hls_omp_worker_1", "workers": 2, "scheduler": "static", "chunk": 0, "reason": "cli_static", "reduction": "add", "has_critical": false, "worker_states": 7, "worker_pc_bits": 3, "arrays": [0]}
+  ]
+}

@@ -1,0 +1,46 @@
+digraph "omp_irregular_fsm" {
+  graph [rankdir=LR, splines=polyline, concentrate=true, fontname="Helvetica", fontsize=11, pad="0.35", nodesep="0.45", ranksep="0.55", bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=9.5, style="filled", penwidth=1.3];
+  edge  [fontname="Helvetica", fontsize=8.5, color="#334155", arrowsize=0.8];
+  labelloc="t";
+  label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2"><TR><TD><FONT POINT-SIZE="15" COLOR="#17365D"><B>omp_irregular — Synthesized FSM State &amp; Stall Diagrams</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="10" COLOR="#475569">Native LLVM/MLIR Emitter | Top FSM: <B>4 states (2b PC)</B> | Parallel Regions: <B>1</B></FONT></TD></TR></TABLE>>;
+
+  subgraph cluster_top_fsm {
+    label="Parent Top FSM (reg [1:0] state | 4 states)"; style="filled,rounded"; color="#17365D"; fillcolor="#EFF6FF";
+    t_s0 [shape=doublecircle, id="node_top_s0", tooltip="Top FSM IDLE state (waits for start=1)", label="S0\nIDLE\n(2b = 0)", fillcolor="#17365D", fontcolor="white", color="#0F172A"];
+    t_fork_0 [shape=box, style="filled,rounded", id="node_t_fork_0", tooltip="Launch 4 workers under xor", label="S1\nFORK f0\n(4x xor)", fillcolor="#EDE9FE", color="#7C3AED"];
+    t_wait_0 [shape=box, style="filled,rounded", id="node_t_wait_0", tooltip="Barrier wait until all workers complete", label="S2\nWAIT f0\n(barrier)", fillcolor="#EDE9FE", color="#6D28D9"];
+    t_s0 -> t_fork_0 [label="start=1", penwidth=1.6];
+    t_fork_0 -> t_wait_0 [label="fork_active=1", penwidth=1.6];
+    t_wait_0 -> t_wait_0 [label="!(all_done)", style=dashed, color="#6D28D9"];
+    t_ret [shape=circle, id="node_top_ret", tooltip="Latch result_reg and assert done=1", label="S3\nRETURN\n(done<=1)", fillcolor="#DCFCE7", color="#15803D"];
+    t_wait_0 -> t_ret [label="all_done", penwidth=1.6];
+    t_ret -> t_s0 [label="result_reg<=ret"];
+    t_s0 -> t_s0 [label="start=0 / rst", style=dashed, color="#64748B"];
+  }
+
+  subgraph cluster_wfsm_0 {
+    label="Worker FSM Template — f0 (4x Workers | 10 states, 4b PC | XOR)"; style="filled,rounded"; color="#7C3AED"; fillcolor="#F5F3FF";
+    w0_s0 [shape=doublecircle, id="node_f0_fsm_idle", tooltip="Worker IDLE state", label="S0\nIDLE", fillcolor="#7C3AED", fontcolor="white", color="#0F172A"];
+    w0_cond [shape=diamond, id="node_f0_fsm_cond", tooltip="Loop bound check", label="S1\nCOND\n(i < end)", fillcolor="#DBEAFE", color="#1D4ED8"];
+    w0_body [shape=box, style="filled,rounded", id="node_f0_fsm_body", tooltip="Loop body datapath states", label="S2..S7\nLOOP_BODY\n(datapath / mul)", fillcolor="#DCFCE7", color="#15803D"];
+    w0_s0 -> w0_cond [label="fork_active\nslot=w^m_r", color="#7C3AED", penwidth=1.6];
+    w0_cond -> w0_body [label="i < end", penwidth=2.0, color="#15803D"];
+    w0_inc [shape=circle, id="node_f0_fsm_inc", tooltip="Advance loop induction variable", label="INC\ni <= i+1", fillcolor="#E0F2FE", color="#0369A1"];
+    w0_body -> w0_inc [label="iter done", penwidth=2.0, color="#15803D"];
+    w0_inc -> w0_cond [label="next iter", penwidth=2.0, color="#15803D"];
+    w0_rnd [shape=box, style="filled,rounded", id="node_f0_fsm_rnd", tooltip="Advance shared-XOR round r+1 (zero-bubble tail skip)", label="NEXT_RND\nr < effRounds?", fillcolor="#EDE9FE", color="#7C3AED"];
+    w0_cond -> w0_rnd [label="tile done", color="#7C3AED"];
+    w0_rnd -> w0_cond [label="next m_r", color="#7C3AED", penwidth=1.5];
+    w0_ret [shape=circle, id="node_f0_fsm_ret", tooltip="Assert worker done", label="DONE\ndone<=1", fillcolor="#EDE9FE", color="#6D28D9"];
+    w0_rnd -> w0_ret [label="r == effRounds", color="#6D28D9"];
+    w0_ret -> w0_s0 [label="join"];
+  }
+
+  subgraph cluster_legend {
+    label="Legend (Active Symbols Only)"; style="filled,rounded"; color="#CBD5E1"; fillcolor="#F8FAFC"; fontsize=9.5;
+    legend_tbl [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="4" CELLPADDING="4" COLOR="#CBD5E1">
+      <TR><TD BGCOLOR="#EDE9FE"><FONT POINT-SIZE="8.5" COLOR="#4C1D95"><B>Hybrid Shared-XOR (Purple)</B></FONT></TD></TR>
+    </TABLE>>];
+  }
+}

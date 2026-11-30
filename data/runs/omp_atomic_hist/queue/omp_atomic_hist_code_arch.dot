@@ -1,0 +1,21 @@
+digraph "omp_atomic_hist_code_arch" {
+  graph [rankdir=TB, splines=polyline, concentrate=true, fontname="Helvetica", fontsize=11, pad="0.35", nodesep="0.45", ranksep="0.6", compound=true, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=plain];
+  edge  [fontname="Helvetica", fontsize=9, color="#475569", arrowsize=0.8];
+  labelloc="t";
+  label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2"><TR><TD><FONT POINT-SIZE="15" COLOR="#17365D"><B>omp_atomic_hist — Compact C-to-RTL Mapping (Exact MLIR Locations)</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="10" COLOR="#475569">Native LLVM/MLIR Emitter | Policy: <B>QUEUE</B> | Regions: <B>1</B> | IR Ops: <B>4561</B> | Regs: <B>53</B></FONT></TD></TR></TABLE>>;
+
+  top_code [id="node_top_code", tooltip="Top function omp_atomic_hist (15 FSM states)", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#17365D" BGCOLOR="#EFF6FF"><TR><TD BGCOLOR="#17365D"><FONT COLOR="white"><B>Top Module: omp_atomic_hist (15 states, 4b PC)</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#0F172A"><FONT FACE="Courier" POINT-SIZE="8.5" COLOR="#E2E8F0">L01: /* Stage 10: #pragma omp atomic histogram accum...<BR ALIGN="LEFT"/>L02:  * Lowers atomic array update via hardware mute...<BR ALIGN="LEFT"/>L03:  */<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9" COLOR="#1E3A8A">RTL Ops: mux=429, mul=1, add/sub=28, cmp=1742</FONT></TD></TR></TABLE>>];
+
+  code_f0 [id="node_code_f0", tooltip="Region f0 (4 workers, queue)", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#D97706" BGCOLOR="#FFFBEB"><TR><TD BGCOLOR="#D97706"><FONT COLOR="white"><B>Outer f0 — 4x QUEUE</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#0F172A"><FONT FACE="Courier" POINT-SIZE="8.5" COLOR="#E2E8F0">L01: /* Stage 10: #pragma omp atomic histogram accum...<BR ALIGN="LEFT"/>L02:  * Lowers atomic array update via hardware mute...<BR ALIGN="LEFT"/>L03:  */<BR ALIGN="LEFT"/>L04: int omp_atomic_hist(int n, int mask) {<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8.5" COLOR="#0F172A"><B>Synthesized RTL:</B> 4 FSMs (10 states, 4b PC) | Hardware Mutex</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="8.5" COLOR="#78350F"><B>Why:</B> Forced via CLI (--omp-sched=queue): Centralized hardware ready-queue.</FONT></TD></TR></TABLE>>];
+  top_code -> code_f0 [label="FORK f0 (4W)", penwidth=1.6, color="#D97706"];
+  mem_summary [id="node_mem_summary", tooltip="On-chip array storage banks", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#475569"><FONT COLOR="white"><B>Array Storage (1-Port Arbiter)</B></FONT></TD></TR><TR><TD ALIGN="LEFT">arr0: 8x32b (FF Regs, local)</TD></TR></TABLE>>];
+  code_f0 -> mem_summary [dir=both, style=dotted, penwidth=1.4, color="#475569", label="R/W"];
+
+  subgraph cluster_legend {
+    label="Legend (Active Symbols Only)"; style="filled,rounded"; color="#CBD5E1"; fillcolor="#F8FAFC"; fontsize=9.5;
+    legend_tbl [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="4" CELLPADDING="4" COLOR="#CBD5E1">
+      <TR><TD BGCOLOR="#FEF3C7"><FONT POINT-SIZE="8.5" COLOR="#78350F"><B>Ready-Queue (Amber Grant/Req)</B></FONT></TD><TD BGCOLOR="#FEE2E2"><FONT POINT-SIZE="8.5" COLOR="#991B1B"><B>Mutex Lock/Grant (Dashed Red)</B></FONT></TD><TD BGCOLOR="#E2E8F0"><FONT POINT-SIZE="8.5" COLOR="#334155"><B>Memory / BRAM Bus (Dotted Slate)</B></FONT></TD></TR>
+    </TABLE>>];
+  }
+}

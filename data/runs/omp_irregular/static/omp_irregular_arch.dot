@@ -1,0 +1,50 @@
+digraph "omp_irregular_arch" {
+  graph [rankdir=TB, splines=polyline, concentrate=true, fontname="Helvetica", fontsize=11, pad="0.35", nodesep="0.45", ranksep="0.6", compound=true, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=plain];
+  edge  [fontname="Helvetica", fontsize=9, color="#475569", arrowsize=0.8];
+  labelloc="t";
+  label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2"><TR><TD><FONT POINT-SIZE="15" COLOR="#17365D"><B>omp_irregular — OpenMP-to-Verilog Hardware Architecture</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="10" COLOR="#475569">Native LLVM/MLIR Emitter | Policy: <B>STATIC</B> | Regions: <B>1</B> | Arrays: <B>0</B> | <B>Liveness RegShare</B></FONT></TD></TR></TABLE>>;
+
+  subgraph cluster_top {
+    label="1. Top-Level RTL Interface & Parent Control FSM"; style="filled,rounded"; color="#17365D"; fillcolor="#F8FAFC";
+    io_in [id="node_io_in", tooltip="Module input ports (sequential-v1)", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748B" BGCOLOR="#E2E8F0"><TR><TD><B>RTL Inputs (sequential-v1)</B></TD></TR><TR><TD>clk, rst, start (1b) | arg0..arg2 (32b)</TD></TR></TABLE>>];
+    top_fsm [id="node_top_fsm", tooltip="Top parent control FSM (4 states, 2b PC)", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#0F172A" BGCOLOR="#17365D"><TR><TD><FONT COLOR="white"><B>omp_irregular Parent Control FSM</B></FONT></TD></TR><TR><TD><FONT COLOR="#CBD5E1">States: 4 (2b PC) | Persistent Globals: 0</FONT></TD></TR><TR><TD><FONT COLOR="#93C5FD">IDLE -&gt; SETUP -&gt; FORK -&gt; WAIT -&gt; JOIN -&gt; DONE</FONT></TD></TR></TABLE>>];
+    io_out [id="node_io_out", tooltip="Module output ports", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748B" BGCOLOR="#E2E8F0"><TR><TD><B>RTL Outputs</B></TD></TR><TR><TD>result (32b) | busy, done (1b)</TD></TR></TABLE>>];
+    io_in -> top_fsm [label="start, arg0..arg2", penwidth=1.6];
+    top_fsm -> io_out [label="result, busy, done", penwidth=1.6];
+  }
+
+  subgraph cluster_f0 {
+    label="Parallel Region f0 — 4 Concurrent Workers (STATIC)"; style="filled,rounded"; color="#2563EB"; fillcolor="#F0F9FF";
+    f0_disp [id="node_f0_disp", tooltip="Forced via CLI (--omp-sched=static): Queue-Free shift-add block split.", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#2563EB" BGCOLOR="#DBEAFE"><TR><TD BGCOLOR="#2563EB"><FONT COLOR="white"><B>Queue-Free Static Block Partitioner (0-Cycle Launch)</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>Shift-Add Split:</B> N = upper - lower; q = N / 4; rem = N % 4 (0 dividers)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="8.5" COLOR="#0F172A"><B>WP2:</B> Classes=[6] | P=[100%] | CV=0.000 | DynInner=yes</FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8.5" COLOR="#1E3A8A"><B>Why:</B> Forced via CLI (--omp-sched=static): Queue-Free shift-add block split.</FONT></TD></TR></TABLE>>];
+    f0_w0 [id="node_f0_w0", tooltip="Worker 0 | N=16 slice: i=0..3 | Body: int acc = bias;", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803D" BGCOLOR="#DCFCE7"><TR><TD BGCOLOR="#16A34A"><FONT COLOR="white"><B>Worker 0</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8.5" COLOR="#14532D"><B>Tasks:</B> N=16 slice: i=0..3</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F8FAFC"><FONT FACE="Courier" POINT-SIZE="8" COLOR="#0F172A">for (int i = 0; i &lt; n; ++i)<BR ALIGN="LEFT"/>  int acc = bias;</FONT></TD></TR><TR><TD><FONT POINT-SIZE="8.5">FSM: 10 st (4b PC)</FONT></TD></TR><TR><TD><FONT POINT-SIZE="8.5">Local acc: w0_res (add)</FONT></TD></TR></TABLE>>];
+    f0_disp -> f0_w0 [label="slice 0", color="#2563EB", penwidth=1.6];
+    f0_w1 [id="node_f0_w1", tooltip="Worker 1 | N=16 slice: i=4..7 | Body: int acc = bias;", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803D" BGCOLOR="#DCFCE7"><TR><TD BGCOLOR="#16A34A"><FONT COLOR="white"><B>Worker 1</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8.5" COLOR="#14532D"><B>Tasks:</B> N=16 slice: i=4..7</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F8FAFC"><FONT FACE="Courier" POINT-SIZE="8" COLOR="#0F172A">for (int i = 0; i &lt; n; ++i)<BR ALIGN="LEFT"/>  int acc = bias;</FONT></TD></TR><TR><TD><FONT POINT-SIZE="8.5">FSM: 10 st (4b PC)</FONT></TD></TR><TR><TD><FONT POINT-SIZE="8.5">Local acc: w1_res (add)</FONT></TD></TR></TABLE>>];
+    f0_disp -> f0_w1 [label="slice 1", color="#2563EB", penwidth=1.6];
+    f0_w2 [id="node_f0_w2", tooltip="Worker 2 | N=16 slice: i=8..11 | Body: int acc = bias;", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803D" BGCOLOR="#DCFCE7"><TR><TD BGCOLOR="#16A34A"><FONT COLOR="white"><B>Worker 2</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8.5" COLOR="#14532D"><B>Tasks:</B> N=16 slice: i=8..11</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F8FAFC"><FONT FACE="Courier" POINT-SIZE="8" COLOR="#0F172A">for (int i = 0; i &lt; n; ++i)<BR ALIGN="LEFT"/>  int acc = bias;</FONT></TD></TR><TR><TD><FONT POINT-SIZE="8.5">FSM: 10 st (4b PC)</FONT></TD></TR><TR><TD><FONT POINT-SIZE="8.5">Local acc: w2_res (add)</FONT></TD></TR></TABLE>>];
+    f0_disp -> f0_w2 [label="slice 2", color="#2563EB", penwidth=1.6];
+    f0_w3 [id="node_f0_w3", tooltip="Worker 3 | N=16 slice: i=12..15 | Body: int acc = bias;", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803D" BGCOLOR="#DCFCE7"><TR><TD BGCOLOR="#16A34A"><FONT COLOR="white"><B>Worker 3</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8.5" COLOR="#14532D"><B>Tasks:</B> N=16 slice: i=12..15</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F8FAFC"><FONT FACE="Courier" POINT-SIZE="8" COLOR="#0F172A">for (int i = 0; i &lt; n; ++i)<BR ALIGN="LEFT"/>  int acc = bias;</FONT></TD></TR><TR><TD><FONT POINT-SIZE="8.5">FSM: 10 st (4b PC)</FONT></TD></TR><TR><TD><FONT POINT-SIZE="8.5">Local acc: w3_res (add)</FONT></TD></TR></TABLE>>];
+    f0_disp -> f0_w3 [label="slice 3", color="#2563EB", penwidth=1.6];
+    f0_join [id="node_f0_join", tooltip="Barrier join & reduction tree", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#6D28D9" BGCOLOR="#EDE9FE"><TR><TD BGCOLOR="#7C3AED"><FONT COLOR="white"><B>Join Barrier (all_done)</B></FONT></TD></TR><TR><TD>Reduction Tree: <B>add</B> across 4 Workers</TD></TR></TABLE>>];
+    f0_w0 -> f0_join [label="res + done", color="#6D28D9", penwidth=1.8];
+    f0_w1 -> f0_join [label="res + done", color="#6D28D9", penwidth=1.8];
+    f0_w2 -> f0_join [label="res + done", color="#6D28D9", penwidth=1.8];
+    f0_w3 -> f0_join [label="res + done", color="#6D28D9", penwidth=1.8];
+  }
+  top_fsm -> f0_disp [label="FORK f0", penwidth=1.8, color="#17365D"];
+  f0_join -> top_fsm [label="JOIN f0", style=dashed, penwidth=1.5, color="#6D28D9", constraint=false];
+
+  subgraph cluster_mem_status {
+    label="Memory & Shared Arbiters Status"; style="filled,rounded"; color="#94A3B8"; fillcolor="#F8FAFC";
+    mem_none [id="node_mem_none", tooltip="This C kernel uses only scalar registers (no shared arrays)", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748B" BGCOLOR="#F1F5F9"><TR><TD BGCOLOR="#475569"><FONT COLOR="white"><B>On-Chip Memory &amp; Arbiters</B></FONT></TD></TR><TR><TD ALIGN="LEFT">Shared Arrays: <B>0</B> (scalar-only kernel -&gt; no K-to-J Memory Arbiter or BRAM needed)</TD></TR><TR><TD ALIGN="LEFT">Shared 32b Multiplier: <B>Not needed (0 comb.mul)</B> | State Storage: <B>47 scalar FFs</B></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8.5" COLOR="#475569">Tip: Compile an array kernel (e.g. omp_array_map, omp_replicated_mem, omp_atomic_hist) to inspect K-to-J Memory Arbiters &amp; BRAM banks.</FONT></TD></TR></TABLE>>];
+  }
+  f0_join -> mem_none [style=invis];
+
+  subgraph cluster_legend {
+    label="Legend (Active Symbols Only)"; style="filled,rounded"; color="#CBD5E1"; fillcolor="#F8FAFC"; fontsize=9.5;
+    legend_tbl [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="4" CELLPADDING="4" COLOR="#CBD5E1">
+      <TR><TD BGCOLOR="#DBEAFE"><FONT POINT-SIZE="8.5" COLOR="#1E3A8A"><B>Static Block (Solid Blue)</B></FONT></TD><TD BGCOLOR="#E2E8F0"><FONT POINT-SIZE="8.5" COLOR="#334155"><B>Memory / BRAM Bus (Dotted Slate)</B></FONT></TD></TR>
+    </TABLE>>];
+  }
+  mem_none -> legend_tbl [style=invis];
+}

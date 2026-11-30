@@ -1,0 +1,20 @@
+{
+  "top": "omp_multiclass_nested",
+  "cli_sched": "hybrid",
+  "cli_chunk": 0,
+  "mem_arbiter": true,
+  "share_mul": true,
+  "reg_share": true,
+  "bram": false,
+  "mem_ports": 1,
+  "top_states": 9,
+  "top_pc_bits": 4,
+  "num_params": 1,
+  "num_globals": 0,
+  "arrays": [
+    {"id": 0, "global": false, "bram": false, "depth": 32, "elem_bits": 32}
+  ],
+  "forks": [
+    {"prefix": "f0_", "parent": "top", "callee": "__hls_omp_worker_0", "workers": 4, "scheduler": "class", "chunk": 0, "reason": "partition_plan", "reduction": "add", "has_critical": false, "worker_states": 25, "worker_pc_bits": 5, "arrays": [0], "partition_plan_version": 1, "lanes": [[4, 8, 12, 0], [5, 9, 13, 1], [6, 10, 14, 2], [7, 11, 15, 3]]}
+  ]
+}

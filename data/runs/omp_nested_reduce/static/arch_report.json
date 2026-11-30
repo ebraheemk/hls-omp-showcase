@@ -1,0 +1,21 @@
+{
+  "top": "omp_nested_reduce",
+  "cli_sched": "static",
+  "cli_chunk": 0,
+  "mem_arbiter": true,
+  "share_mul": true,
+  "reg_share": true,
+  "bram": false,
+  "mem_ports": 1,
+  "top_states": 4,
+  "top_pc_bits": 2,
+  "num_params": 3,
+  "num_globals": 0,
+  "arrays": [
+  ],
+  "forks": [
+    {"prefix": "f0_", "parent": "top", "callee": "__hls_omp_worker_0", "workers": 2, "scheduler": "static", "chunk": 0, "reason": "cli_static", "reduction": "add", "has_critical": false, "worker_states": 8, "worker_pc_bits": 3, "arrays": []},
+    {"prefix": "f0_w0_c0_", "parent": "f0_", "callee": "__hls_omp_worker_1", "workers": 2, "scheduler": "static", "chunk": 0, "reason": "cli_static", "reduction": "add", "has_critical": false, "worker_states": 8, "worker_pc_bits": 3, "arrays": []},
+    {"prefix": "f0_w1_c0_", "parent": "f0_", "callee": "__hls_omp_worker_1", "workers": 2, "scheduler": "static", "chunk": 0, "reason": "cli_static", "reduction": "add", "has_critical": false, "worker_states": 8, "worker_pc_bits": 3, "arrays": []}
+  ]
+}

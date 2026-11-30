@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hlsOmpCode — OpenMP-to-Verilog HLS Workbench</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">HLS</span>
+      <div>
+        <h1>hlsOmpCode Workbench</h1>
+        <p class="subtitle">C + OpenMP &rarr; MLIR &rarr; SystemVerilog &amp; Graphviz DOT/SVG Inspector</p>
+      </div>
+    </div>
+    <div id="toolHealth" class="tool-health" title="Host toolchain status"></div>
+    <div class="header-actions">
+      <span id="jobBadge" class="badge badge-idle">IDLE</span>
+      <a id="downloadZipBtn" class="btn btn-secondary disabled" href="#" download>Download ZIP</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT PANE: Source Editor + Partitioning Controls + Console -->
+    <section class="pane pane-left">
+      <div class="card editor-card">
+        <div class="card-header">
+          <div class="preset-row">
+            <label for="presetSelect">Preset</label>
+            <select id="presetSelect"></select>
+            <label for="topInput">Top Fn</label>
+            <input id="topInput" type="text" value="omp_irregular" spellcheck="false" />
+          </div>
+          <span id="lineCount" class="muted">0 lines</span>
+        </div>
+        <textarea id="codeEditor" class="code-editor" spellcheck="false" placeholder="// Write or load C + OpenMP kernel..."></textarea>
+        <details class="vectors-box">
+          <summary>Test Vectors JSON (used when <code>--verify</code> is enabled)</summary>
+          <textarea id="vectorsEditor" class="vectors-editor" spellcheck="false" placeholder="[[16, 1, 0]]"></textarea>
+        </details>
+      </div>
+
+      <div class="card controls-card">
+        <div class="card-header">
+          <h2>Partitioning &amp; Compilation Options</h2>
+          <span class="muted">Lattice iCE40-HX8K Target</span>
+        </div>
+        <div class="controls-grid">
+          <div class="field">
+            <label for="schedSelect">Scheduler Policy</label>
+            <select id="schedSelect">
+              <option value="auto" selected>auto (WP2 Cost Model v2)</option>
+              <option value="static">static (Queue-Free Block)</option>
+              <option value="queue">queue (Ready-Queue Arbiter)</option>
+              <option value="hybrid">hybrid (Shared-Per-Round XOR)</option>
+              <option value="ring">ring (1-Hop Ring Mailbox)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="roundsSelect">Rounds (R)</label>
+            <select id="roundsSelect">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="4" selected>4</option>
+              <option value="8">8</option>
+              <option value="16">16</option>
+              <option value="32">32</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="memPortsSelect">Mem Ports (J)</label>
+            <select id="memPortsSelect">
+              <option value="1" selected>1 (default)</option>
+              <option value="2">2 (replicated)</option>
+              <option value="4">4 (replicated)</option>
+            </select>
+          </div>
+          <div class="field" id="stealField">
+            <label for="stealInput">Steal Limit (ring)</label>
+            <input id="stealInput" type="number" min="0" max="8" value="0" />
+          </div>
+          <div class="field">
+            <label for="memNetSelect">Memory Interconnect</label>
+            <select id="memNetSelect">
+              <option value="auto" selected>auto (Planner)</option>
+              <option value="arbiter">arbiter (K-to-1)</option>
+              <option value="replicated">replicated (DP-SM)</option>
+              <option value="butterfly">butterfly (Bfly-SM)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bflyPermInput">Bfly Bit-Perm (0-LUT)</label>
+            <input id="bflyPermInput" type="text" placeholder="e.g. 3,4,0,1,2" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="toggle"><input id="compactChk" type="checkbox" checked /> <code>--omp-compact</code></label>
+          <label class="toggle"><input id="bramChk" type="checkbox" /> <code>--omp-bram</code></label>
+          <label class="toggle"><input id="verifyChk" type="checkbox" checked /> <code>--verify</code> (co-sim)</label>
+          <label class="toggle"><input id="yosysChk" type="checkbox" /> Yosys LUT4/FF</label>
+          <label class="toggle"><input id="hx8kChk" type="checkbox" /> HX8K PnR (slow)</label>
+        </div>
+
+        <div class="action-bar">
+          <button id="compileBtn" class="btn btn-primary">Compile &amp; Visualize</button>
+          <button id="compareBtn" class="btn btn-accent">Compare All 4 Policies</button>
+        </div>
+      </div>
+
+      <div class="card console-card">
+        <div class="card-header">
+          <h2>Build &amp; Simulation Console</h2>
+          <button id="clearLogBtn" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+        <pre id="consoleLog" class="console-log">Ready. Select a Stage 07 preset or edit C/OpenMP code, then click Compile &amp; Visualize.</pre>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Metrics + Interactive DOT/SVG Viewer + Verilog/MLIR + Compare -->
+    <section class="pane pane-right">
+      <div id="kpiStrip" class="kpi-strip">
+        <div class="kpi"><span class="kpi-label">Policy</span><strong id="kpiPolicy">—</strong></div>
+        <div class="kpi"><span class="kpi-label">Regions / Workers</span><strong id="kpiRegions">—</strong></div>
+        <div class="kpi"><span class="kpi-label">WP2 Latency Profile</span><strong id="kpiWp2">—</strong></div>
+        <div class="kpi"><span class="kpi-label">Yosys / HX8K</span><strong id="kpiFpga">—</strong></div>
+      </div>
+
+      <div class="card viewer-card">
+        <div class="tabs-bar">
+          <button class="tab active" data-tab="graph">Graph Viewer (DOT / SVG)</button>
+          <button class="tab" data-tab="verilog">SystemVerilog (.sv)</button>
+          <button class="tab" data-tab="mlir">MLIR</button>
+          <button class="tab" data-tab="compare">4-Policy Compare</button>
+          <button class="tab" data-tab="artifacts">Artifacts</button>
+        </div>
+
+        <!-- TAB 1: Interactive Pan/Zoom SVG & Raw DOT Viewer -->
+        <div id="tab-graph" class="tab-panel active">
+          <div class="graph-toolbar">
+            <div id="dotViewButtons" class="pill-group">
+              <button class="pill active" data-view="partition">Partition Schedule</button>
+              <button class="pill" data-view="arch">Architecture</button>
+              <button class="pill" data-view="code_arch">Code + RTL</button>
+              <button class="pill" data-view="fsm">FSM States</button>
+              <button class="pill" data-view="verilog">Verilog Structure</button>
+            </div>
+            <div class="zoom-controls">
+              <button id="zoomOutBtn" class="btn btn-ghost btn-sm" title="Zoom out">&minus;</button>
+              <span id="zoomLabel" class="muted">100%</span>
+              <button id="zoomInBtn" class="btn btn-ghost btn-sm" title="Zoom in">+</button>
+              <button id="zoomFitBtn" class="btn btn-ghost btn-sm" title="Fit to viewport">Fit</button>
+              <button id="toggleDotBtn" class="btn btn-secondary btn-sm">Raw .dot</button>
+              <a id="downloadSvgLink" class="btn btn-ghost btn-sm disabled" href="#" download>.svg</a>
+              <a id="downloadDotLink" class="btn btn-ghost btn-sm disabled" href="#" download>.dot</a>
+            </div>
+          </div>
+          <div id="graphContextBar" class="context-bar hidden"></div>
+          <div id="svgViewport" class="svg-viewport">
+            <div id="svgStage" class="svg-stage">
+              <div class="empty-state">Compile a kernel to render interactive Graphviz <code>.svg</code> and <code>.dot</code> diagrams.</div>
+            </div>
+          </div>
+          <pre id="rawDotView" class="code-view hidden"></pre>
+        </div>
+
+        <!-- TAB 2: SystemVerilog -->
+        <div id="tab-verilog" class="tab-panel">
+          <div class="code-toolbar">
+            <span id="svFilename" class="muted">No SystemVerilog loaded</span>
+            <div>
+              <button id="copySvBtn" class="btn btn-ghost btn-sm">Copy</button>
+              <a id="downloadSvLink" class="btn btn-ghost btn-sm disabled" href="#" download>Download .sv</a>
+            </div>
+          </div>
+          <pre id="svCodeView" class="code-view">Compile a kernel to inspect generated SystemVerilog.</pre>
+        </div>
+
+        <!-- TAB 3: MLIR -->
+        <div id="tab-mlir" class="tab-panel">
+          <div class="code-toolbar">
+            <div class="pill-group">
+              <button class="pill active" data-mlir="frontend.mlir">frontend.mlir (WP2)</button>
+              <button class="pill" data-mlir="legalized.mlir">legalized.mlir</button>
+            </div>
+            <button id="copyMlirBtn" class="btn btn-ghost btn-sm">Copy</button>
+          </div>
+          <pre id="mlirCodeView" class="code-view">Compile a kernel to inspect MLIR contracts and WP2 latency attributes.</pre>
+        </div>
+
+        <!-- TAB 4: 4-Policy Compare -->
+        <div id="tab-compare" class="tab-panel">
+          <div class="compare-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Policy</th>
+                  <th>Regions / Sched</th>
+                  <th>Yosys LUT4 / FF / BRAM</th>
+                  <th>HX8K LCs / Fmax</th>
+                  <th>Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="compareTbody">
+                <tr><td colspan="5" class="muted center">Click <strong>Compare All 4 Policies</strong> to run static, queue, hybrid, and ring side-by-side.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 5: Artifacts Browser -->
+        <div id="tab-artifacts" class="tab-panel">
+          <ul id="artifactList" class="artifact-list">
+            <li class="muted">No job artifacts yet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

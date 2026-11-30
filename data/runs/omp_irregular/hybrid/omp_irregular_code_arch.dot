@@ -1,0 +1,19 @@
+digraph "omp_irregular_code_arch" {
+  graph [rankdir=TB, splines=polyline, concentrate=true, fontname="Helvetica", fontsize=11, pad="0.35", nodesep="0.45", ranksep="0.6", compound=true, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=plain];
+  edge  [fontname="Helvetica", fontsize=9, color="#475569", arrowsize=0.8];
+  labelloc="t";
+  label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2"><TR><TD><FONT POINT-SIZE="15" COLOR="#17365D"><B>omp_irregular — Compact C-to-RTL Mapping (Exact MLIR Locations)</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="10" COLOR="#475569">Native LLVM/MLIR Emitter | Policy: <B>HYBRID</B> | Regions: <B>1</B> | IR Ops: <B>1013</B> | Regs: <B>58</B></FONT></TD></TR></TABLE>>;
+
+  top_code [id="node_top_code", tooltip="Top function omp_irregular (4 FSM states)", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#17365D" BGCOLOR="#EFF6FF"><TR><TD BGCOLOR="#17365D"><FONT COLOR="white"><B>Top Module: omp_irregular (4 states, 2b PC)</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#0F172A"><FONT FACE="Courier" POINT-SIZE="8.5" COLOR="#E2E8F0">L01: int omp_irregular(int n, int scale, int bias) {<BR ALIGN="LEFT"/>L02:   int sum = 0;<BR ALIGN="LEFT"/>L03:   #pragma omp parallel for num_threads(4) reduc...<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9" COLOR="#1E3A8A">RTL Ops: mux=404, mul=0, add/sub=54, cmp=92</FONT></TD></TR></TABLE>>];
+
+  code_f0 [id="node_code_f0", tooltip="Region f0 (4 workers, xor)", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#7C3AED" BGCOLOR="#F5F3FF"><TR><TD BGCOLOR="#7C3AED"><FONT COLOR="white"><B>Outer f0 — 4x XOR</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#0F172A"><FONT FACE="Courier" POINT-SIZE="8.5" COLOR="#E2E8F0">L03:   #pragma omp parallel for num_threads(4) reduc...<BR ALIGN="LEFT"/>L04:   for (int i = 0; i &lt; n; ++i) {<BR ALIGN="LEFT"/>L05:     int acc = bias;<BR ALIGN="LEFT"/>L06:     for (int j = 0; j &lt; i; ++j) {<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="8.5" COLOR="#0F172A"><B>Synthesized RTL:</B> 4 FSMs (10 states, 4b PC) | Reduction: add</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="8.5" COLOR="#4C1D95"><B>Why:</B> Forced --omp-sched=hybrid: Shared-Per-Round XOR permutation (slot = w ^ m_r, 0-cycle launch).</FONT></TD></TR></TABLE>>];
+  top_code -> code_f0 [label="FORK f0 (4W)", penwidth=1.6, color="#7C3AED"];
+
+  subgraph cluster_legend {
+    label="Legend (Active Symbols Only)"; style="filled,rounded"; color="#CBD5E1"; fillcolor="#F8FAFC"; fontsize=9.5;
+    legend_tbl [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="4" CELLPADDING="4" COLOR="#CBD5E1">
+      <TR><TD BGCOLOR="#EDE9FE"><FONT POINT-SIZE="8.5" COLOR="#4C1D95"><B>Hybrid Shared-XOR (Purple)</B></FONT></TD></TR>
+    </TABLE>>];
+  }
+}

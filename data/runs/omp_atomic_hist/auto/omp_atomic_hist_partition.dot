@@ -1,0 +1,21 @@
+digraph "omp_atomic_hist_partition" {
+  graph [rankdir=TB, splines=polyline, concentrate=true, fontname="Helvetica", fontsize=11, pad="0.35", nodesep="0.45", ranksep="0.6", compound=true, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=plain];
+  edge  [fontname="Helvetica", fontsize=9, color="#475569", arrowsize=0.8];
+  labelloc="t";
+  label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2"><TR><TD><FONT POINT-SIZE="15" COLOR="#17365D"><B>omp_atomic_hist — Loop Partitioning &amp; Work-Stealing Schedule</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE="10" COLOR="#475569">Native LLVM/MLIR Emitter | CLI Policy: <B>AUTO</B> | Regions: <B>1</B> | <B>Shared Mul</B> | <B>RegShare</B></FONT></TD></TR></TABLE>>;
+
+  subgraph cluster_part_0 {
+    label="Region f0 — Effective Policy: QUEUE | W=4 Workers | R=4 Rounds"; style="filled,rounded"; color="#D97706"; fillcolor="#FFFBEB";
+    part_why_0 [id="node_f0_why", tooltip="Auto: #pragma omp critical present -&gt; Ready-Queue de-phases workers to reduce mutex contention.", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#D97706" BGCOLOR="#FEF3C7"><TR><TD ALIGN="LEFT" BGCOLOR="#D97706"><FONT COLOR="white"><B>Why QUEUE? (Compiler Decision Trace)</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9.5" COLOR="#78350F">Auto: #pragma omp critical present -&gt; Ready-Queue de-phases workers to reduce mutex contention.</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><FONT POINT-SIZE="8.5" COLOR="#0F172A"><B>WP2 Latency Profile:</B> Classes=[6] | P=[100%] | CV=0.000 | DynInner=no</FONT></TD></TR></TABLE>>];
+    part_mat_0 [id="node_f0_matrix", tooltip="Concrete N=16 iteration-to-worker assignment matrix", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#D97706" BGCOLOR="white"><TR><TD COLSPAN="3" BGCOLOR="#0F172A"><FONT COLOR="white"><B>Centralized Hardware Ready-Queue (chunk=1, priority W0 &gt; ... &gt; W3)</B></FONT></TD></TR><TR><TD BGCOLOR="#D97706"><FONT COLOR="white"><B>Priority</B></FONT></TD><TD BGCOLOR="#D97706"><FONT COLOR="white"><B>Worker</B></FONT></TD><TD BGCOLOR="#D97706"><FONT COLOR="white"><B>Dynamic Pull Rule</B></FONT></TD></TR><TR><TD BGCOLOR="#FEF3C7"><B>#1</B></TD><TD BGCOLOR="white"><B>W0</B></TD><TD ALIGN="LEFT" BGCOLOR="white">When idle &amp; !q_empty: pull [q_head, min(q_head+1, q_end))</TD></TR><TR><TD BGCOLOR="#FEF3C7"><B>#2</B></TD><TD BGCOLOR="white"><B>W1</B></TD><TD ALIGN="LEFT" BGCOLOR="white">When idle &amp; !q_empty: pull [q_head, min(q_head+1, q_end))</TD></TR><TR><TD BGCOLOR="#FEF3C7"><B>#3</B></TD><TD BGCOLOR="white"><B>W2</B></TD><TD ALIGN="LEFT" BGCOLOR="white">When idle &amp; !q_empty: pull [q_head, min(q_head+1, q_end))</TD></TR><TR><TD BGCOLOR="#FEF3C7"><B>#4</B></TD><TD BGCOLOR="white"><B>W3</B></TD><TD ALIGN="LEFT" BGCOLOR="white">When idle &amp; !q_empty: pull [q_head, min(q_head+1, q_end))</TD></TR><TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#F8FAFC"><FONT POINT-SIZE="8.5" COLOR="#334155"><B>Hardware Tradeoff:</B> 1 dequeue grant/clock; adapts dynamically to unknown skew when contention is moderate.</FONT></TD></TR></TABLE>>];
+    part_why_0 -> part_mat_0 [style=invis];
+  }
+
+  subgraph cluster_legend {
+    label="Legend (Active Symbols Only)"; style="filled,rounded"; color="#CBD5E1"; fillcolor="#F8FAFC"; fontsize=9.5;
+    legend_tbl [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="4" CELLPADDING="4" COLOR="#CBD5E1">
+      <TR><TD BGCOLOR="#FEF3C7"><FONT POINT-SIZE="8.5" COLOR="#78350F"><B>Ready-Queue (Amber Grant/Req)</B></FONT></TD></TR>
+    </TABLE>>];
+  }
+}

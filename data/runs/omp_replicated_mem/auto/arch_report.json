@@ -1,0 +1,22 @@
+{
+  "top": "omp_replicated_mem",
+  "cli_sched": "auto",
+  "cli_chunk": 0,
+  "mem_arbiter": true,
+  "share_mul": true,
+  "reg_share": true,
+  "bram": false,
+  "mem_ports": 1,
+  "top_states": 15,
+  "top_pc_bits": 4,
+  "num_params": 2,
+  "num_globals": 0,
+  "arrays": [
+    {"id": 0, "global": false, "bram": false, "depth": 32, "elem_bits": 32}
+  ],
+  "forks": [
+    {"prefix": "f0_", "parent": "top", "callee": "__hls_omp_worker_0", "workers": 4, "scheduler": "static", "chunk": 0, "reason": "auto_v2_low_cv_static", "reduction": "none", "has_critical": false, "worker_states": 8, "worker_pc_bits": 3, "arrays": [0]},
+    {"prefix": "f1_", "parent": "top", "callee": "__hls_omp_worker_1", "workers": 4, "scheduler": "static", "chunk": 0, "reason": "auto_v2_low_cv_static", "reduction": "add", "has_critical": false, "worker_states": 11, "worker_pc_bits": 4, "arrays": [0]},
+    {"prefix": "f2_", "parent": "top", "callee": "__hls_omp_worker_2", "workers": 4, "scheduler": "static", "chunk": 0, "reason": "auto_v2_low_cv_static", "reduction": "add", "has_critical": false, "worker_states": 8, "worker_pc_bits": 3, "arrays": [0]}
+  ]
+}

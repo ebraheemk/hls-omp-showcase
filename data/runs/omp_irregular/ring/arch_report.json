@@ -1,0 +1,19 @@
+{
+  "top": "omp_irregular",
+  "cli_sched": "ring",
+  "cli_chunk": 0,
+  "mem_arbiter": true,
+  "share_mul": true,
+  "reg_share": true,
+  "bram": false,
+  "mem_ports": 1,
+  "top_states": 4,
+  "top_pc_bits": 2,
+  "num_params": 3,
+  "num_globals": 0,
+  "arrays": [
+  ],
+  "forks": [
+    {"prefix": "f0_", "parent": "top", "callee": "__hls_omp_worker_0", "workers": 4, "scheduler": "ring", "chunk": 0, "reason": "partition_plan", "reduction": "add", "has_critical": false, "worker_states": 10, "worker_pc_bits": 4, "arrays": [], "steal_limit": 2, "partition_plan_version": 1, "lanes": [[1, 4, 9, 14], [0, 5, 8, 15], [3, 6, 11, 12], [2, 7, 10, 13]]}
+  ]
+}
